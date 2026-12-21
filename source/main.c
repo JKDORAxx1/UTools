@@ -1,5 +1,5 @@
 // UTools - gestor de juegos y WUP para Wii U (Aroma + Mocha)
-// Creditos y agradecimientos a los proyectos y personas en los que se apoya: ver CREDITS.md / CREDITS.es.md
+// Creditos y agradecimientos a los proyectos y personas en los que se apoya: ver los creditos en README.md
 // Requiere Aroma con Mocha (acceso a MLC/USB) y devkitPro con wut, SDL2, SDL2_ttf, SDL2_image y libmocha.
 #define _GNU_SOURCE
 #ifdef UTOOLS_PREVIEW

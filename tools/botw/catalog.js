@@ -2,7 +2,7 @@
  * UMD: funciona con require() en Node y como <script> en el renderer (window.CATALOG).
  * Fuente de los IDs: listas de la comunidad (GBAtemp "BotW Item Names", BotW-Memory-Notes).
  * Los nombres en español son traducción propia: si alguno no coincide con tu localización,
- * puedes corregirlo sin tocar el código creando names.json (ver README). */
+ * puedes corregirlo sin tocar el código creando names.json */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.CATALOG = factory();
