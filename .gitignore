@@ -1,0 +1,12 @@
+# build output
+*.o
+*.elf
+*.rpx
+*.wuhb
+build.log
+dist/
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

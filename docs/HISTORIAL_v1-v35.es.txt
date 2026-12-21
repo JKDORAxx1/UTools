@@ -1,0 +1,196 @@
+UTOOLS - gestor de juegos y WUP para Wii U (Aroma)
+
+COMPILAR (Windows): ejecuta compilar_utools.bat (necesita devkitPro en C:\devkitPro).
+Resultado: salida\wiiu\apps\UTools\UTools.wuhb -> copia la carpeta "wiiu" a la raiz de la SD.
+
+USO
+- Pantalla principal: estado de disco duro, SD y memoria interna, y tus juegos con su icono grande (el seleccionado crece; si el juego no tiene icono se muestra su inicial sobre un color propio).
+- Pulsa A sobre un juego -> "Desinstalar juego".
+
+PANTALLA TACTIL (GamePad) - todo se puede manejar con el dedo, y el mando sigue funcionando igual
+- Toca un juego: abre sus opciones. Toca una opcion del menu: la ejecuta. Toca "Ocultar panel" (o la pestana del borde para mostrarlo).
+- Arrastra hacia arriba/abajo sobre la cuadricula de juegos o sobre las listas de paquetes para desplazarte.
+- En las listas (Instalar WUP / Instalar desde USB) tocar un paquete lo SELECCIONA; para instalarlo toca el boton "Instalar".
+  El destino (Disco duro / Memoria interna) se cambia tocando el selector "Destino".
+- Boton "<" de la cabecera = volver (equivale a B). Los botones de la barra inferior llevan la letra del boton del mando
+  que equivalen (A, B, X, Y, +) y se pueden tocar.
+- En los cuadros de dialogo, tocar fuera del recuadro cancela.
+- Panel izquierdo: Instalar WUP, Exportar Partidas, Importar Partida, Recargar juegos, Modo oscuro, Salir.
+  Y muestra/oculta el panel. Izquierda en la primera columna pasa al panel; Derecha vuelve a los juegos.
+- Instalar WUP: carpetas en sd:/install (title.tmd, title.tik y archivos .app). X cambia el destino (USB/MLC).
+
+INSTALAR DESDE USB (exFAT) -> DISCO DURO WFS
+- Conecta un USB/disco en exFAT con carpetas WUP (title.tmd, title.tik y .app). La Wii U no lo monta, asi que Utools lo lee
+  directamente (MBR, GPT o sin particiones) y busca los WUP en cualquier carpeta (hasta 3 niveles).
+- Al instalar copia el WUP a usr/tmp del disco de destino y lo instala con MCP (como Wii U Transfer Tools); despues borra la copia.
+  Hace falta espacio libre para DOS veces el tamano del juego durante la instalacion. B cancela la copia.
+- X cambia el destino (disco WFS / memoria interna). Y busca el USB de nuevo. + muestra el DIAGNOSTICO: que ve la consola en
+  usb01..usb08 y sdcard01 (sin particiones / MBR / GPT, sistema de archivos y tamano de cada particion).
+- "Estado del sistema" -> + lista los VOLUMENES que ve la consola (los de /vol, que FTPiiU muestra como /fs/vol/...) con su
+  dispositivo; los dispositivos que aparezcan alli tambien se sondean como posible origen USB.
+- Con SD emulada (5upartsd.ipx) el disco ocupa el primer dispositivo USB; si el diagnostico no muestra ningun otro dispositivo,
+  la consola no esta exponiendo el pendrive (envia lo que muestre el diagnostico).
+
+SD EMULADA (Stroopwafel + wafel_usb_partition)
+- Disco con tabla MBR: 1a particion FAT32 = SD emulada, 2a particion = disco de la Wii U (WFS).
+- Utools la detecta por el plugin 5upartsd.ipx (en sd:/wiiu/ios_plugins o en la SLC). Si no la detecta bien,
+  en "Estado del sistema" pulsa X para forzar "SD emulada" o "SD fisica" (se guarda en sd:/wiiu/apps/Utools/sd_mode.txt).
+- Tamano y espacio libre de la SD se leen de la propia particion FAT32 (BPB + tabla FAT) por acceso raw: es instantaneo y exacto.
+  (FSAGetFreeSpaceSize bloquea ~20 s en FAT32, por eso no se usa.)
+
+DETECCION DE OTROS USB (version corregida)
+- Con SD emulada (5upartsd.ipx) el disco ocupa el primer USB y la SD (/vol/external01 = /dev/sdcard01). El pendrive exFAT es el
+  SEGUNDO dispositivo, asi que Utools ya no se limita a usb01..usb08: sondea usb01-16, ums01-08, ext01-04, sdcard01-02, todo lo que
+  se pueda listar en /dev y los dispositivos de /vol. Nunca abre mlc/slc/odd.
+- Si el pendrive es exFAT (MBR, GPT o sin particiones) se usa como origen; si hay varios exFAT se elige el primero que tenga WUP.
+- En "Instalar desde USB" la busqueda se repite sola cada 6 s mientras no haya origen (puedes conectar el USB con la app abierta).
+  Y busca ya, + muestra el diagnostico (dispositivos y errores agrupados por codigo).
+- Cada busqueda manual guarda sd:/wiiu/apps/Utools/usb_log.txt con todo lo que ve la consola. Si sigue sin aparecer, enviame ese archivo.
+
+USB CON SECTORES DE 4 KB (4Kn) - correccion segun usb_log.txt
+- El log mostro que la consola SI crea /dev/usb02 (el pendrive), pero leer el sector 0 con bloques de 512 B daba el error
+  -196643 (FS_ERROR_INVALID_BUFFER). Ahora Utools detecta el tamano de sector del dispositivo (512/4096/2048/1024) al abrirlo
+  y traduce las lecturas, incluidas las tablas MBR/GPT. Si aun falla, el diagnostico muestra el error de cada tamano de bloque.
+
+DIAGNOSTICO v3: cada dispositivo muestra ahora la capacidad que declara la consola (sectores x tamano). Si usb02 sale con 0 sectores
+o error, es un dispositivo sin medio (no es el pendrive). Genera el log con y sin el pendrive y compara.
+
+CAMBIAR ICONO DE UN JUEGO
+- Pulsa A sobre un juego -> "Cambiar icono". La pantalla indica el TAMANO que pide el juego (normalmente 128 x 128 px)
+  y marca cada imagen como "tamano exacto" o "se ajustara a ..." (se reescala sin deformar y se centra; el fondo queda transparente).
+- Pon tus imagenes (PNG, JPG, BMP o TGA) en la carpeta sd:/iconos (se crea sola) y pulsa Actualizar (X) si la app ya estaba abierta.
+- Se escribe meta/iconTex.tga del juego (TGA de 32 bits con alfa, igual que el original). La primera vez se guarda una copia
+  (iconTex.tga.bak) y aparece la opcion "Restaurar icono original". Si el menu de la Wii U no lo refresca, reinicia la consola.
+
+BORRAR PARTIDAS AL DESINSTALAR (corregido)
+- Las partidas estan en usr/save/00050000/<id> del dispositivo donde se guardan: memoria interna (MLC) o disco duro WFS.
+  Antes solo se miraba la MLC, por eso las del disco WFS se quedaban. Ahora se busca y se borra en MLC, disco WFS y SD.
+- Si el borrado normal deja restos, se repite por FSA (acceso directo) y se confirma el cambio en el disco (FSAFlushVolume).
+- Tras desinstalar, la app indica cuantas carpetas de partidas encontro y borro, o si alguna no se pudo borrar.
+  Detalle de cada paso en sd:/wiiu/apps/Utools/borrado_log.txt (si algo falla, enviame ese archivo).
+- En la lista, "con partidas" ahora tambien se detecta si estan en el disco WFS.
+
+CORRECCIONES (v6)
+- Icono: el archivo iconTex.tga ya no se recrea; se sobrescriben sus pixeles dentro del mismo archivo (conserva cabecera, propietario y
+  permisos) y despues se fijan permisos de lectura para todos y se confirma en el disco. Recrearlo hacia que el menu de la Wii U no pudiera
+  leerlo ("?" en nombre e icono) y que al apagar se perdiera el cambio. Detalles de cada cambio: sd:/wiiu/apps/Utools/icono_log.txt
+- Carga de juegos: los nombres se guardan en sd:/wiiu/apps/Utools/nombres.cache y update/DLC/partidas se obtienen listando 5 carpetas
+  en vez de comprobar cada juego por separado. La primera vez lee cada meta.xml (lento solo esa vez); despues es casi instantaneo.
+  Si quieres forzar releer los nombres, borra nombres.cache.
+
+CAMBIOS (v7)
+- Quitados el bloque "ESTADO" del panel y la opcion/pantalla "Estado del sistema" (la SD emulada/fisica se sigue detectando sola).
+- Titulos de juegos COMPLETOS y en negrita: cada titulo se parte en las lineas necesarias y baja el tamano de letra solo si hace falta.
+- Ningun texto se recorta con "..." ni se sale de su recuadro: botones, listas, avisos, mensajes y ayuda del pie se ajustan solos.
+- Las partidas ya no se buscan al cargar la lista de juegos. Se comprueban en segundo plano al abrir un juego, y al desinstalar
+  (con o sin borrar partidas) todo corre en un hilo aparte con una pantalla animada que indica lo que esta haciendo.
+
+CAMBIOS (v8)
+- Titulos de los juegos sobre una placa redondeada con borde fino (tambien en el menu del juego), en negrita y completos.
+- Modo oscuro: en el panel, opcion "Modo oscuro" (se guarda en sd:/wiiu/apps/Utools/tema.txt y se recuerda al abrir).
+- Sonidos generados por codigo (sin archivos): un "tick" al pasar entre opciones y juegos (tambien con el tactil) y un tono al entrar o salir de pantallas.
+- La app abre su propia salida de audio al iniciar; con eso la consola deja de reproducir su sonido/musica de fondo. Si aun se oyera, avisame.
+- La opcion "Instalar desde USB" usa ahora el simbolo USB clasico.
+
+CAMBIOS (v9)
+- La app ahora se llama UTools (archivo UTools.wuhb) y usa el logo nuevo como icono. Si tenias el Utools.wuhb anterior en la SD, borralo para no verlo duplicado.
+- Los datos (tema, cache, registros) siguen en sd:/wiiu/apps/Utools para no perder tu configuracion.
+- Titulos de juegos directamente sobre la tarjeta (sin recuadro). Sin texto bajo el logo en la pantalla principal.
+- Icono de "Instalar desde USB": memoria USB (pendrive).
+
+CAMBIOS (v10)
+- "Instalar WUP" es una sola opcion del panel; dentro estan "Instalar desde SD" e "Instalar desde EXFAT".
+- Disco duro, Tarjeta SD y Memoria interna ya no calculan tamanos: muestran "Correcto" (o "No detectado").
+- Nueva opcion "Extraer partidas": lista los juegos del disco duro que tienen partidas. A extrae el seleccionado, X extrae todos.
+  Se guardan en sd:/wiiu/apps/Utools/Partidas/<nombre del juego>. Si la carpeta ya existe se crea "<nombre> (2)", para no
+  pisar una copia anterior. Mantener B cancela. Las partidas originales no se modifican.
+
+CAMBIOS (v11)
+- "Extraer partidas" ahora se llama "Exportar Partidas".
+- Nueva opcion "Importar Partida": devuelve a su juego (disco duro) una copia de la carpeta Partidas.
+  El juego debe tener ya una partida (abrelo y guarda una vez). Antes de escribir se respalda la partida actual como
+  "<nombre> (n)". Solo se reemplaza user/ (cuentas y common). Si hay una sola cuenta en la copia y en el juego,
+  se pasa a la cuenta del juego. Cierra el juego antes de importar.
+
+CAMBIOS (v12)
+- Recuadros de Disco duro, Tarjeta SD y Memoria interna mas pequenos y separados de los juegos.
+- El contorno de seleccion ahora es un azul un poco mas claro, mas grueso y separado del elemento.
+
+CAMBIOS (v14) - PARTIDAS
+- Exportar: se marcan varios juegos (A o tocando; X todos) y con + se elige que exportar: todo, un usuario o solo datos comunes.
+- Estructura nueva, como las ranuras de SaveMii:  Partidas/<juego>/Copia N/80000001, 80000002..., common
+- Cada exportacion crea una "Copia N" nueva con fecha y contenido. Las copias hechas con versiones anteriores se pueden importar.
+- Para usar una copia en SaveMii: copia el contenido de "Copia N" a sd:/wiiu/backups/00050000<id>/<ranura>/
+  (el <id> esta en utools_id.txt dentro de la carpeta del juego).
+
+CAMBIOS (v15)
+- Nueva opcion "Herramientas" en el panel, con "Probar mandos": GamePad, Mando Pro, Wii Remote, Nunchuk y Mando Clasico.
+  Muestra botones, sticks y pantalla tactil. Para salir: mantener B 2 segundos o tocar "Salir".
+
+CAMBIOS (v16)
+- Herramientas > Explorador de archivos: SD y USB exFAT. Copiar, mover, renombrar, borrar, nueva carpeta; abre imagenes y textos.
+- El acceso a exFAT usa FatFs (ver LICENCIA_FatFs.txt).
+
+CAMBIOS (v17)
+- El explorador abre directamente la SD y las carpetas grandes cargan rapido.
+- Al conectar un USB exFAT aparece una segunda ventana a la derecha (izquierda/derecha para cambiar).
+
+CAMBIOS (v22) - SIN REGISTROS EN LA SD
+- UTools ya no escribe usb_log.txt, borrado_log.txt ni icono_log.txt. Al abrirse borra esos archivos (y formato_log.txt) si las
+  versiones anteriores los dejaron en sd:/wiiu/apps/Utools/. El diagnostico de USB sigue disponible en pantalla (boton Diagnostico).
+- No se tocan los ajustes (sd_mode.txt, tema.txt, red.txt) ni la carpeta Partidas. Las menciones a esos logs mas arriba ya no aplican.
+
+CAMBIOS (v25) - TEST DE VELOCIDAD
+- Herramientas > "Test de velocidad": mide la escritura y la lectura secuencial (bloques de 1 MB) de la tarjeta SD y del disco duro (USB WFS).
+  A inicia/repite la prueba, Y cambia el tamano (128, 256, 512 o 1024 MB), B cancela o vuelve. Muestra una barra y los MB/s de cada fase en vivo.
+- Tras escribir se fuerza el volcado a disco (FSAFlushVolume) antes de parar el cronometro.
+- Escribe un archivo temporal (SD: sd:/wiiu/apps/Utools/Utools_bench.tmp; disco: usb:/usr/tmp/Utools_bench.tmp) y lo borra al terminar.
+  Si hay poco espacio libre reduce el tamano solo. Con SD emulada (5upartsd) la SD y el disco son la misma unidad fisica.
+
+CAMBIOS (v27)
+- Eliminados "Instalar por red" y la aplicacion de PC (UToolsPC, Crear_UToolsPC.bat, source/netinst.h). Al abrirse, UTools borra red.txt si existia.
+- Menu de opciones de un juego (al pulsar A): las opciones usan ahora el mismo estilo que el resto de la aplicacion (icono, titulo, descripcion).
+- Fichas de juego de la pantalla principal: etiquetas USB / MLC redisenadas como pastillas estilo Wii U (borde blanco, degradado y brillo)
+  y el aviso de actualizacion/DLC es una insignia redonda verde con un "+" dibujado.
+
+CAMBIOS (v28) - TEST DE INTERNET
+- Herramientas > "Test de Internet": mide la latencia (ping), la velocidad de DESCARGA y la de SUBIDA de la conexion de la consola.
+  A inicia/repite, Y cambia la cantidad de datos (10, 25, 50 o 100 MB por sentido), B cancela o vuelve.
+- Los valores son reales: se cuentan los bytes que llegan/salen de verdad y se miden con el reloj de alta resolucion.
+  Velocidad = bytes x 8 / segundos, en Mbit/s (y en MB/s). El porcentaje de cada barra es bytes movidos / bytes previstos.
+  Mientras mide se muestra la velocidad de los ultimos ~1,5 s; al terminar, la media de toda la fase.
+- Descarga con 4 conexiones HTTP en paralelo y subida con 3 (una sola conexion se queda corta con servidores lejanos).
+  El cronometro empieza cuando todas las conexiones estan abiertas (no cuenta DNS ni el apreton de manos TCP).
+  En la subida el reloj no se para hasta que el servidor confirma que recibio todo (no se infla con lo que queda en los buffers).
+- Ping = tiempo de conexion TCP al servidor mas rapido (media de 5 muestras) y variacion (jitter). No es un ping ICMP.
+- Servidores (solo HTTP, puerto 80; la app no usa TLS): speedtest.tele2.net, cachefly.cachefly.net, 2.testdebit.info y proof.ovh.net.
+  Se mide la latencia a todos y se usa el mas cercano que responda; si uno falla se prueba el siguiente.
+  Para cambiarlos edita la tabla SRV al principio de source/nettest.c (host, puerto, ruta de descarga y ruta de subida).
+- Cada fase se corta a los 20 s: en una conexion lenta se mide ese tiempo y se indica que porcentaje de los datos se movio.
+- Si no hay red muestra "No hay conexion a Internet". Gasta datos: hasta el doble del tamano elegido (bajada + subida).
+- El antiguo "Test de velocidad" (SD y disco duro) pasa a llamarse "Test de disco (SD y HDD)". Nuevo archivo: source/nettest.c / nettest.h.
+- Limite del test: usa la red Wi-Fi de la consola (802.11n), asi que puede dar menos que la linea contratada o que un test hecho desde un PC.
+
+CAMBIOS (v29)
+- Test de Internet: conexion mas tolerante. Tiempo de espera de 6 s por servidor, dos pasadas con pausa, y si falla con los ajustes de
+  red optimizados reintenta con los de fabrica. Ademas se confirma el connect() con una segunda llamada en lugar de fiarse solo de SO_ERROR.
+- Si aun asi no hay servidor accesible, el mensaje indica el motivo (DNS fallido / conexion fallida y el codigo de error) para poder diagnosticarlo.
+
+CAMBIOS (v30) - FTP EN EL EXPLORADOR (cliente y servidor)
+- Explorador de archivos > boton Y "FTP":
+  * "Conectar a un servidor FTP" (cliente): pide servidor, puerto, usuario y contrasena (usuario vacio = anonymous) y los guarda en
+    sd:/wiiu/apps/Utools/ftp.cfg (en texto plano). Al conectar, la segunda ventana pasa a ser el servidor remoto (el USB se oculta y
+    vuelve al desconectar). Todo funciona como con la SD: abrir carpetas, ver textos e imagenes, copiar, mover, renombrar, borrar y
+    crear carpetas, tambien entre la SD, el USB y el FTP. Mover dentro del mismo FTP usa RNFR/RNTO (no copia datos).
+  * "Iniciar servidor FTP en la consola": abre la pantalla del servidor. Muestra ftp://IP:puerto, usuario "utools" y una contrasena
+    de 4 cifras generada al iniciar (Y: pedir contrasena o no; X: solo lectura). La raiz tiene las carpetas "sd" y "usb" (si hay USB exFAT).
+    Soporta hasta 4 clientes, modo pasivo (PASV/EPSV) y activo (PORT), MLSD/LIST/NLST, SIZE, subir/bajar/renombrar/borrar/crear carpetas.
+    Puerto 21 (si no puede, 2121). B detiene el servidor y vuelve al explorador. Solo para red local: no abras el puerto en el router.
+- El teclado del explorador tiene ahora una pagina de simbolos (boton "Simb") para contrasenas y nombres.
+- Sin cifrado (FTP normal, no FTPS/SFTP). Un archivo a medias nunca queda: si una subida o copia falla se borra.
+- Archivos nuevos: source/ftp.c y source/ftp.h; vfs.c/vfs.h ganan la unidad "ftp:/" y vf_size().
+
+
+INSTALAR DESDE EXFAT SIN USB CONECTADO
+- Si no hay una memoria USB exFAT, la pantalla solo dice "No se ha detectado un USB exFAT" y sigue buscando sola.
+  La lista tecnica de dispositivos (los codigos) ya no sale sola: se ve pulsando + (Diagnostico) y se cierra con + de nuevo.
