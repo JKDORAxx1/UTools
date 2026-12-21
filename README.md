@@ -112,20 +112,9 @@ Antes de guardar se copia tu partida original en `sd:/wiiu/apps/Utools/BOTW_Back
 
 Si usas Stroopwafel con `5upartsd.ipx`, UTools lo detecta solo. Si se equivoca, puedes elegir manualmente entre SD **emulada** o **física**.
 
-## 👨‍💻 Para programadores
-
-- El código está en `source/`. Las traducciones, en `source/lang.c`.
-- Para agregar un Extra, añade una entrada a la tabla `EXTRAS[]` de `source/botw.h`.
-- Las pruebas del editor de BOTW se ejecutan con `tests/run_botw_tests.sh` (necesita `node` y `gcc`).
-- `tools/botw/` tiene el motor original en JavaScript, usado como referencia. El catálogo se genera con `node tools/botw/gen_catalog.js > source/botw_catalog.h`.
-
 ## 🙌 Créditos y agradecimientos
 
-UTools existe gracias al trabajo de mucha gente de la escena homebrew de Wii U. Esta sección nombra a las personas y a sus proyectos.
-
-Cubre cuatro cosas, e indica cuál aplica a cada proyecto: **base** (lo que UTools necesita para compilarse y funcionar), **interoperabilidad** (convenciones que UTools sigue o detecta), **referencias / estudiados** (proyectos citados en el código y las notas de UTools, o investigados durante el desarrollo) y **portado de** (el editor de BOTW). Los nombres y los roles salen del README o la página de créditos de cada proyecto. Si falta alguien o algo que te inspiró, añádelo aquí; y si lees esto en GitHub, abre un issue o un pull request.
-
-> **UTools** — creado por *(escribe aquí tu nombre o alias)*.
+UTools funciona gracias al trabajo de los siguientes proyectos:
 
 ### Base
 
@@ -154,7 +143,7 @@ Cubre cuatro cosas, e indica cuál aplica a cada proyecto: **base** (lo que UToo
 |---|---|---|
 | [**WUP Installer GX2**](https://github.com/xhp-creations/WUP-Installer-GX2) y WUP Installer Y Mod | WUP Installer GX2 original de **Dj_Skual**; port a RPX de **xhp-creations**; basado en el Y Mod de **Yardape8000**; y en el *wupinstaller*, el Homebrew Launcher y Loadiine originales de dimok | UTools instala por MCP con la misma convención de ruta de instalación que usan WUP Installer GX2, Y Mod y NUSspli (ver los comentarios de `source/main.c`) |
 | [**NUSspli**](https://github.com/V10lator/NUSspli) | **V10lator**, basado en [WUPDownloader](https://github.com/Pokes303/WUPDownloader) de **Pokes303** | Mismo flujo de instalación por MCP; referencia de cómo se comporta un instalador dentro de la consola |
-| [**Wii U Transfer Tools**](https://www.dekazeta.net/foro/files/file/5771-wii-u-transfer-tools/) | Distribuido en Dekazeta (v2.0.7); la página consultada no nombra a su autor: añádelo si lo conoces | Los mensajes de error de MCP de UTools siguen los que muestran estos instaladores, y su descripción pública (transmite los juegos al USB/NAND con Mocha FSA, sin ocupar espacio en la SD) se estudió al mejorar la velocidad de la instalación desde USB exFAT. Solo se leyó la descripción pública; no se usó código ni binarios |
+| [**Wii U Transfer Tools**](https://github.com/supermafari007/WiiU-Transfer-Tools) | **El Diuca** ([supermafari007](https://github.com/supermafari007)) | Los mensajes de error de MCP de UTools siguen los que muestran estos instaladores, y su descripción pública (instala con Mocha FSA sin ocupar espacio en la SD) se estudió al mejorar la velocidad de la instalación desde USB exFAT. Solo se leyó la descripción pública; no se usó código ni binarios |
 
 ### Portado de
 
@@ -162,12 +151,6 @@ Cubre cuatro cosas, e indica cuál aplica a cada proyecto: **base** (lo que UToo
 |---|---|---|
 | **BOTW Save Editor** (Electron, MIT) | Su autor (el programa del que sale el editor de BOTW de *Extras*) | El editor de BOTW de **Extras** es un port a C de su motor del guardado (`save.js`, `additions.js`) y de su catálogo (`catalog.js`); los originales se conservan en [`tools/botw`](tools/botw) como referencia de pruebas |
 | **savegame-editors** | **MrCheeze** (nombres extraídos por MrCheeze, según los créditos del README del BOTW Save Editor) y las listas de la comunidad que usa el catálogo del editor | Fuente de los 955 IDs y nombres de items |
-
-### Licencias
-
-Cada proyecto conserva su propia licencia (por ejemplo wut: zlib; FatFs: tipo BSD; Mocha: GPL-2.0; el BOTW Save Editor: MIT). Revísalas antes de redistribuir compilados. La licencia de UTools aún no se ha elegido: añade un archivo `LICENSE` antes de publicar.
-
-*Esta lista se armó con las fuentes enlazadas arriba. No es exhaustiva: la escena de Wii U la construye mucha más gente de la que cabe aquí.*
 
 </details>
 
@@ -281,20 +264,9 @@ Your original save is copied to `sd:/wiiu/apps/Utools/BOTW_Backup/` before savin
 
 If you use Stroopwafel with `5upartsd.ipx`, UTools detects it. If it gets it wrong, you can manually choose **emulated** or **physical** SD.
 
-## 👨‍💻 For developers
-
-- The code is in `source/`. Translations are in `source/lang.c`.
-- To add an Extra, add an entry to the `EXTRAS[]` table in `source/botw.h`.
-- Run the BOTW editor tests with `tests/run_botw_tests.sh` (needs `node` and `gcc`).
-- `tools/botw/` holds the original JavaScript engine, used as a reference. Generate the catalog with `node tools/botw/gen_catalog.js > source/botw_catalog.h`.
-
 ## 🙌 Credits and thanks
 
-UTools exists thanks to the work of many people in the Wii U homebrew scene. This section names them and their projects.
-
-It covers four things, and says which one applies to each project: **built on** (what UTools needs to build and run), **interoperates with** (conventions UTools follows or detects), **referenced / studied** (projects mentioned in UTools' code and notes, or researched while developing it), and **ported from** (the BOTW editor). Names and roles are taken from each project's own README / credits page. If someone or something that inspired you is missing, please add it here — and open an issue or pull request if you are reading this on GitHub.
-
-> **UTools** — created by *(add your name or handle here)*.
+UTools works thanks to the following projects:
 
 ### Built on
 
@@ -323,7 +295,7 @@ It covers four things, and says which one applies to each project: **built on** 
 |---|---|---|
 | [**WUP Installer GX2**](https://github.com/xhp-creations/WUP-Installer-GX2) and WUP Installer Y Mod | Original WUP Installer GX2 by **Dj_Skual**; RPX port by **xhp-creations**; based on the Y Mod by **Yardape8000**; and on dimok's original *wupinstaller*, Homebrew Launcher and Loadiine | UTools installs through MCP using the same install-path convention that WUP Installer GX2, Y Mod and NUSspli use (see the comments in `source/main.c`) |
 | [**NUSspli**](https://github.com/V10lator/NUSspli) | **V10lator**, based on [WUPDownloader](https://github.com/Pokes303/WUPDownloader) by **Pokes303** | Same MCP install flow; reference for how an on-console installer behaves |
-| [**Wii U Transfer Tools**](https://www.dekazeta.net/foro/files/file/5771-wii-u-transfer-tools/) | Distributed on Dekazeta (v2.0.7); the page consulted does not name its author — please add it if you know it | UTools' MCP error-code messages follow the ones such installers show, and its public description (streams games to the USB/NAND with Mocha FSA, no SD space needed) was studied while improving the exFAT USB install speed. Only the public description was read; no code or binaries were used |
+| [**Wii U Transfer Tools**](https://github.com/supermafari007/WiiU-Transfer-Tools) | **El Diuca** ([supermafari007](https://github.com/supermafari007)) | UTools' MCP error messages follow those shown by these installers, and its public description (installs through Mocha FSA without using SD space) was studied while improving the exFAT USB install speed. Only the public description was read; no code or binaries were used |
 
 ### Ported from
 
@@ -331,11 +303,5 @@ It covers four things, and says which one applies to each project: **built on** 
 |---|---|---|
 | **BOTW Save Editor** (Electron, MIT) | Its author (the program the *Extras* BOTW editor comes from) | The BOTW editor in **Extras** is a C port of its save engine (`save.js`, `additions.js`) and catalog (`catalog.js`); the originals are kept in [`tools/botw`](tools/botw) as the test reference |
 | **savegame-editors** | **MrCheeze** (names extracted by MrCheeze, as credited in the BOTW Save Editor README) and the community lists the editor's catalog uses | Source of the 955 item IDs and names |
-
-### Licences
-
-Each project keeps its own licence (for example wut: zlib; FatFs: BSD-style; Mocha: GPL-2.0; the BOTW Save Editor: MIT). Check them before redistributing builds. UTools' own licence is still to be chosen — add a `LICENSE` file before publishing.
-
-*This list was assembled from the sources linked above. It is not exhaustive: the Wii U scene is built by many more people than any page can name.*
 
 </details>
